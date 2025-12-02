@@ -1,30 +1,51 @@
 package model;
 
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
-public class BankAccountTest {
+class BankAccountTest {
 
-    @Test
-    public void shouldTheAccountHasCreatedGivenValidArgs() {
-        var account = new BankAccount("name", "1");
+    private BankAccount account;
 
-        assertEquals(0.0, account.getBalance(), 0.0);
-        assertEquals("name", account.getHolderName());
-        assertEquals("1", account.getNumber());
+    @BeforeEach
+    void setUp() {
+        account = new BankAccount("name", "001");
     }
 
     @Test
-    public void shouldIllegalArgumentExceptionWhenANewStanceIsCreatedGivenThenHolderNameIsInvalid() {
+    void shouldTheAccountHasCreatedGivenValidArgs() {
+        assertEquals(0.0, account.getBalance(), 0.0);
+        assertEquals("name", account.getHolderName());
+        assertEquals("001", account.getNumber());
+    }
+
+    @Test
+    void shouldIllegalArgumentExceptionWhenANewStanceIsCreatedGivenThenHolderNameIsInvalid() {
         var exception = assertThrows(IllegalArgumentException.class, () -> new BankAccount(null, "1"));
         assertEquals("The holder name should be not null", exception.getMessage());
     }
 
     @Test
-    public void shouldIllegalArgumentExceptionWhenANewStanceIsCreatedGivenThenAccountNumberIsInvalid() {
+    void shouldIllegalArgumentExceptionWhenANewStanceIsCreatedGivenThenAccountNumberIsInvalid() {
         var exception = assertThrows(IllegalArgumentException.class, () -> new BankAccount("name", null));
         assertEquals("The account number should be not null", exception.getMessage());
+    }
+
+    @Test
+    void shouldIllegalArgumentExceptionWhenWithdrawGivenTheAccountHasNoBalance() {
+        var exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(1000));
+        assertEquals("Insufficient funds for withdrawal", exception.getMessage());
+    }
+
+    @Test
+    void shouldThrowIllegalArgumentExceptionWhenValueIsLessThanOrEqualToZero() {
+        var exceptionZero = assertThrows(IllegalArgumentException.class, () -> account.withdraw(0));
+        var exceptionLessThan = assertThrows(IllegalArgumentException.class, () -> account.withdraw(-1));
+
+        assertEquals("Withdrawal amount must be positive", exceptionZero.getMessage());
+        assertEquals("Withdrawal amount must be positive", exceptionLessThan.getMessage());
     }
 }
