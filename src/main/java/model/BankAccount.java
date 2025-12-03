@@ -1,5 +1,8 @@
 package model;
 
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.logging.Logger;
 
 import static org.apache.commons.lang3.StringUtils.isEmpty;
@@ -10,6 +13,9 @@ public class BankAccount {
     private final String holderName;
     private final String number;
     private double balance;
+    private static final double DEFAULT_BALANCE = 0.0;
+    private static final double DAILY_WITHDRAWAL_LIMIT = 1000.0;
+    private final Map<LocalDate, Double> dailyWithdrawals = new HashMap<>();
 
     public BankAccount(String holderName, String number) {
         if (isEmpty(holderName)) {
@@ -21,7 +27,7 @@ public class BankAccount {
         }
         this.holderName = holderName;
         this.number = number;
-        this.balance = 0.0;
+        this.balance = DEFAULT_BALANCE;
     }
 
     public void withdraw(double amount) {
@@ -34,6 +40,16 @@ public class BankAccount {
             LOGGER.warning("Withdrawal amount exceeds balance");
             throw new IllegalArgumentException("Insufficient funds for withdrawal");
         }
+
+        var today = LocalDate.now();
+
+        var dailyAmount = this.dailyWithdrawals.getOrDefault(today, 0.0) + amount;
+        if (dailyAmount > DAILY_WITHDRAWAL_LIMIT) {
+            LOGGER.warning("Daily withdrawal limit exceeded");
+            throw new IllegalArgumentException("Daily withdrawal limit exceeded");
+        }
+
+        this.dailyWithdrawals.put(today, dailyAmount);
         this.balance -= amount;
     }
 
