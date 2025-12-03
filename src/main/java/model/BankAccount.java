@@ -53,6 +53,15 @@ public class BankAccount {
         this.balance -= amount;
     }
 
+    public void deposit(double amount) {
+        if (amount <= 0) {
+            LOGGER.warning("Deposit amount must be positive");
+            throw new IllegalArgumentException("Deposit amount must be positive");
+        }
+        this.balance += amount;
+    }
+
+
     public double getBalance() {
         return this.balance;
     }
@@ -63,9 +72,5 @@ public class BankAccount {
 
     public String getNumber() {
         return number;
-    }
-
-    public void deposit(double amount) {
-        this.balance += amount;
     }
 }
