@@ -59,4 +59,12 @@ class BankAccountTest {
         account.withdraw(100);
         assertEquals(900, account.getBalance(), DELTA);
     }
+
+    @Test
+    void shouldIllegalArgumentExceptionWhenWithdrawGivenTheDailyLimitIsExceeded() {
+        account.deposit(2000.0);
+        account.withdraw(1000.0);
+        var exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(101));
+        assertEquals("Daily withdrawal limit exceeded", exception.getMessage());
+    }
 }
