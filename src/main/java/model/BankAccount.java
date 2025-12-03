@@ -48,4 +48,8 @@ public class BankAccount {
     public String getNumber() {
         return number;
     }
+
+    public void deposit(double amount) {
+        this.balance += amount;
+    }
 }
