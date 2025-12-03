@@ -25,46 +25,58 @@ class BankAccountTest {
 
     @Test
     void shouldIllegalArgumentExceptionWhenANewStanceIsCreatedGivenThenHolderNameIsInvalid() {
-        var exception = assertThrows(IllegalArgumentException.class, () -> new BankAccount(null, "1"));
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> new BankAccount(null, "1"));
         assertEquals("The holder name should be not null", exception.getMessage());
     }
 
     @Test
     void shouldIllegalArgumentExceptionWhenANewStanceIsCreatedGivenThenAccountNumberIsInvalid() {
-        var exception = assertThrows(IllegalArgumentException.class, () -> new BankAccount("name", null));
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> new BankAccount("name", null));
         assertEquals("The account number should be not null", exception.getMessage());
     }
 
     @Test
     void shouldIllegalArgumentExceptionWhenWithdrawGivenTheAccountHasNoBalance() {
-        var exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(1000));
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(1000.0));
         assertEquals("Insufficient funds for withdrawal", exception.getMessage());
     }
 
     @Test
     void shouldThrowIllegalArgumentExceptionWhenValueIsLessThanZero() {
-        var exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(-1));
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(-1));
         assertEquals("Withdrawal amount must be positive", exception.getMessage());
     }
 
     @Test
     void shouldThrowIllegalArgumentExceptionWhenValueIsEqualToZero() {
-        var exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(0));
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(0.0));
         assertEquals("Withdrawal amount must be positive", exception.getMessage());
     }
 
     @Test
     void shouldTheBalanceHasUpdatedWhenWithdrawGivenValidAmountAndTheAccountHasBalance() {
-        account.deposit(1000);
-        account.withdraw(100);
-        assertEquals(900, account.getBalance(), DELTA);
+        account.deposit(1000.0);
+        account.withdraw(100.0);
+        assertEquals(900.0, account.getBalance(), DELTA);
     }
 
     @Test
     void shouldIllegalArgumentExceptionWhenWithdrawGivenTheDailyLimitIsExceeded() {
         account.deposit(2000.0);
         account.withdraw(1000.0);
-        var exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(101));
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(101.0));
         assertEquals("Daily withdrawal limit exceeded", exception.getMessage());
+    }
+
+    @Test
+    void shouldBalanceHasUpdatedWhenDepositGivenAValidAmount() {
+        account.deposit(1000.0);
+        assertEquals(1000.0, account.getBalance(), DELTA);
+    }
+
+    @Test
+    void shouldIllegalArgumentExceptionWhenDepositGivenTheAmountIsInvalid() {
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> account.deposit(-100.0));
+        assertEquals("Deposit amount must be positive", exception.getMessage());
     }
 }
