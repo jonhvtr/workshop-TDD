@@ -9,6 +9,7 @@ import static org.junit.Assert.assertThrows;
 class BankAccountTest {
 
     private BankAccount account;
+    private static final double DELTA = 0.01;
 
     @BeforeEach
     void setUp() {
@@ -17,7 +18,7 @@ class BankAccountTest {
 
     @Test
     void shouldTheAccountHasCreatedGivenValidArgs() {
-        assertEquals(0.0, account.getBalance(), 0.0);
+        assertEquals(0.0, account.getBalance(), DELTA);
         assertEquals("name", account.getHolderName());
         assertEquals("001", account.getNumber());
     }
@@ -50,5 +51,12 @@ class BankAccountTest {
     void shouldThrowIllegalArgumentExceptionWhenValueIsEqualToZero() {
         var exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(0));
         assertEquals("Withdrawal amount must be positive", exception.getMessage());
+    }
+
+    @Test
+    void shouldTheBalanceHasUpdatedWhenWithdrawGivenValidAmountAndTheAccountHasBalance() {
+        account.deposit(1000);
+        account.withdraw(100);
+        assertEquals(900, account.getBalance(), DELTA);
     }
 }
