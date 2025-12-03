@@ -41,11 +41,14 @@ class BankAccountTest {
     }
 
     @Test
-    void shouldThrowIllegalArgumentExceptionWhenValueIsLessThanOrEqualToZero() {
-        var exceptionZero = assertThrows(IllegalArgumentException.class, () -> account.withdraw(0));
-        var exceptionLessThan = assertThrows(IllegalArgumentException.class, () -> account.withdraw(-1));
+    void shouldThrowIllegalArgumentExceptionWhenValueIsLessThanZero() {
+        var exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(-1));
+        assertEquals("Withdrawal amount must be positive", exception.getMessage());
+    }
 
-        assertEquals("Withdrawal amount must be positive", exceptionZero.getMessage());
-        assertEquals("Withdrawal amount must be positive", exceptionLessThan.getMessage());
+    @Test
+    void shouldThrowIllegalArgumentExceptionWhenValueIsEqualToZero() {
+        var exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(0));
+        assertEquals("Withdrawal amount must be positive", exception.getMessage());
     }
 }
