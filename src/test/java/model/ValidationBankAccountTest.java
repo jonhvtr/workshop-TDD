@@ -25,4 +25,10 @@ class ValidationBankAccountTest {
         Exception exception = assertThrows(WithdrawalException.class, () -> validationBankAccount.validateWithdrawal(-1));
         assertEquals(AMOUNT_LESS_THAN_ZERO_MESSAGE, exception.getMessage());
     }
+
+    @Test
+    void shouldReturnAWithdrawalExceptionWhenAmountIsEqualToZero() {
+        Exception exception = assertThrows(WithdrawalException.class, () -> validationBankAccount.validateWithdrawal(0.0));
+        assertEquals(AMOUNT_LESS_THAN_ZERO_MESSAGE, exception.getMessage());
+    }
 }
