@@ -13,6 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class ValidationBankAccountTest {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("ValidationMessages", Locale.getDefault());
     private static final String AMOUNT_LESS_THAN_ZERO_MESSAGE = MESSAGES.getString("amount.less.than.zero");
+    private static final String AMOUNT_EXCEEDS_BALANCE = MESSAGES.getString("amount.exceeds.balance");
+
     private ValidationBankAccount validationBankAccount;
 
     @BeforeEach
@@ -22,13 +24,19 @@ class ValidationBankAccountTest {
 
     @Test
     void shouldReturnAWithdrawalExceptionWhenAmountIsLessThanZero() {
-        Exception exception = assertThrows(WithdrawalException.class, () -> validationBankAccount.validateWithdrawal(-1));
+        Exception exception = assertThrows(WithdrawalException.class, () -> validationBankAccount.validateAmountGreaterThan(-1));
         assertEquals(AMOUNT_LESS_THAN_ZERO_MESSAGE, exception.getMessage());
     }
 
     @Test
     void shouldReturnAWithdrawalExceptionWhenAmountIsEqualToZero() {
-        Exception exception = assertThrows(WithdrawalException.class, () -> validationBankAccount.validateWithdrawal(0.0));
+        Exception exception = assertThrows(WithdrawalException.class, () -> validationBankAccount.validateAmountGreaterThan(0.0));
         assertEquals(AMOUNT_LESS_THAN_ZERO_MESSAGE, exception.getMessage());
+    }
+
+    @Test
+    void shouldWithdrawalExceptionWhenWithdrawGivenTheAccountHasNoBalance() {
+        Exception exception = assertThrows(WithdrawalException.class, () -> validationBankAccount.validateSufficientFunds(100.0, 200.0));
+        assertEquals(AMOUNT_EXCEEDS_BALANCE, exception.getMessage());
     }
 }
