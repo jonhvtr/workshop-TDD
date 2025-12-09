@@ -1,5 +1,6 @@
 package service;
 
+import exception.OperationException;
 import model.BankAccount;
 
 import java.util.logging.Logger;
@@ -17,10 +18,9 @@ public class TransferenceServiceImpl implements TransferenceService {
             toAccount.deposit(amount);
 
             LOGGER.info("Transfer successful");
-        } catch (IllegalArgumentException exception) {
-            LOGGER.warning("Transfer failed");
-            throw new IllegalArgumentException(
-                    String.format("Transfer cannot be completed: cause %s", exception.getMessage()), exception);
+        } catch (OperationException exception) {
+            LOGGER.warning("Transfer failed:");
+            throw new OperationException(String.format("Transfer failed: cause %s", exception.getMessage()));
         }
     }
 }
