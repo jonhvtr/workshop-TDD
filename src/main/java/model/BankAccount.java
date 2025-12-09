@@ -5,62 +5,51 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Logger;
 
-import static org.apache.commons.lang3.StringUtils.isEmpty;
-
 public class BankAccount {
     private static final Logger LOGGER = Logger.getLogger(BankAccount.class.getName());
 
     private final String holderName;
-    private final String number;
+    private final String accountNumber;
     private double balance;
     private static final double DEFAULT_BALANCE = 0.0;
     private static final double DAILY_WITHDRAWAL_LIMIT = 1000.0;
     private final Map<LocalDate, Double> dailyWithdrawals = new HashMap<>();
+    private final ValidationOperations validationOperations = new ValidationOperations();
 
-    public BankAccount(String holderName, String number) {
-        if (isEmpty(holderName)) {
-            throw new IllegalArgumentException("The holder name should be not null");
-        }
+    public BankAccount(String holderName, String accountNumber) {
+        ValidationBankAccount validationBankAccount = new ValidationBankAccount();
+        validationBankAccount.validateHolderName(holderName);
+        validationBankAccount.validateAccountNumber(accountNumber);
 
-        if (isEmpty(number)) {
-            throw new IllegalArgumentException("The account number should be not null");
-        }
         this.holderName = holderName;
-        this.number = number;
+        this.accountNumber = accountNumber;
         this.balance = DEFAULT_BALANCE;
     }
 
     public void withdraw(double amount) {
-        if (amount <= 0) {
-            LOGGER.warning("Withdrawal amount must be positive");
-            throw new IllegalArgumentException("Withdrawal amount must be positive");
-        }
+        validationOperations.validateAmountGreaterThan(amount);
+        validationOperations.validateSufficientFunds(balance, amount);
+        dailyAmount(amount);
 
-        if (amount > this.balance) {
-            LOGGER.warning("Withdrawal amount exceeds balance");
-            throw new IllegalArgumentException("Insufficient funds for withdrawal");
-        }
-
-        var today = LocalDate.now();
-
-        var dailyAmount = this.dailyWithdrawals.getOrDefault(today, 0.0) + amount;
-        if (dailyAmount > DAILY_WITHDRAWAL_LIMIT) {
-            LOGGER.warning("Daily withdrawal limit exceeded");
-            throw new IllegalArgumentException("Daily withdrawal limit exceeded");
-        }
-
-        this.dailyWithdrawals.put(today, dailyAmount);
+        LOGGER.info("Withdrawal Successful");
         this.balance -= amount;
     }
 
-    public void deposit(double amount) {
-        if (amount <= 0) {
-            LOGGER.warning("Deposit amount must be positive");
-            throw new IllegalArgumentException("Deposit amount must be positive");
-        }
-        this.balance += amount;
+    private void dailyAmount(double amount) {
+        LocalDate today = LocalDate.now();
+        double dailyAmount = this.dailyWithdrawals.getOrDefault(today, 0.0) + amount;
+
+        validationOperations.dailyLimitIsExceeded(dailyAmount, DAILY_WITHDRAWAL_LIMIT);
+
+        this.dailyWithdrawals.put(today, dailyAmount);
     }
 
+    public void deposit(double amount) {
+        validationOperations.validateAmountGreaterThan(amount);
+
+        LOGGER.info("Deposit Successful");
+        this.balance += amount;
+    }
 
     public double getBalance() {
         return this.balance;
@@ -70,7 +59,7 @@ public class BankAccount {
         return holderName;
     }
 
-    public String getNumber() {
-        return number;
+    public String getAccountNumber() {
+        return accountNumber;
     }
 }
